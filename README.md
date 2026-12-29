@@ -1,6 +1,6 @@
 # Capitol Park, Detroit
 
-A living painting of Capitol Park in downtown Detroit, seen from the David Stott Building and looking across to the Farwell. It keeps Detroit's clock and calendar: the sun crosses, shadows move, windows and lamps come on, it rains or snows some days, and people stroll through at their own pace. Lean in anywhere.
+A living painting of Capitol Park in downtown Detroit, seen from the David Stott Building and looking across to the Farwell. It opens live: Detroit's own time, date and season, the same moment for everybody who tunes in. The sun crosses, shadows move, windows and lamps come on, it rains or snows some days, and people stroll through at their own pace. Lean in anywhere.
 
 **[See it live](https://dills122.github.io/capitol-park-detroit/)**
 
@@ -8,7 +8,13 @@ A living painting of Capitol Park in downtown Detroit, seen from the David Stott
 
 ## In the picture
 
-Move the mouse, or tap, for the controls: the time of day, the time of year, the weather, sound, and the names of a few people. Scroll or pinch to lean in, drag to look around.
+Move the mouse, or tap, for the controls. Scroll or pinch to lean in, drag to look around.
+
+- **Live** is how it opens, and how to come back to now
+- **Watch a day** runs one whole day, dawn to one at night, in 90 seconds
+- **The track** along the bottom moves to another hour
+- **The daybook** goes to another date, season or weather, lists what is worth seeing that day, and finds the people below
+- **Sound** is off until you ask for it, with a slider each for the music, the street and La Lanterna
 
 - **Walt & Biscuit** live across the square. Out at dawn, noon and dusk; the evening walk goes home by way of La Lanterna.
 - **Nico** waits tables at La Lanterna, lunch and dinner. Rosa has Tuesdays. Both drop everything for Biscuit.
@@ -48,7 +54,7 @@ Then open <http://127.0.0.1:4330>.
 
 ## How it is made
 
-The square and its buildings are built from code in Blender, from map data. Blender renders the empty city once for each season, as separate pictures of its light: the sky from several sides, street lamps, shops, and every window. The page mixes those for the minute on Detroit's clock, adds the sun with real shadows, puts in live people, dogs and cars, then paints the whole frame in layers of brushwork, again and again. Every sound is made by the page itself; nothing is recorded.
+The square and its buildings are built from code in Blender, from map data. Blender renders the empty city once for each season, as separate pictures of its light: the sky from several sides, street lamps, shops, and every window. The page mixes those for the minute on Detroit's clock, adds the sun with real shadows, puts in live people, dogs and cars, then paints the whole frame in layers of brushwork, again and again. The page makes every street sound itself, with no recordings; only the two pieces of music are.
 
 | Folder | |
 |---|---|
@@ -59,6 +65,8 @@ The square and its buildings are built from code in Blender, from map data. Blen
 
 - Streets and building outlines © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The map files made from them (`blender/map/`, and `place.json`, `routes.json` and `ways.json` in `live/data/`) are under the same license.
 - Brushwork from [Open All Night](https://github.com/dills122/open-all-night), days kept by [Ordinary Hours](https://github.com/dills122/ordinary-hours), drawn with [three.js](https://threejs.org), all MIT.
+- Controls in the style of [Library Street](https://github.com/dills122/library-street) and [another painting of this view](https://github.com/dills122/capitol-park). The music, *Warm Stone* and *After Eleven*, comes from that painting and was made with OpenAI Sound.
+- Lettering in [Cormorant](https://github.com/CatharsisFonts/Cormorant), under the SIL Open Font License (`live/fonts/`).
 - Everything else here is under the [MIT License](LICENSE).
 
 An artist's impression. The buildings are real; what happens in and around them is not, and none of the businesses shown had a part in it.

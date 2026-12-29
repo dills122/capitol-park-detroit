@@ -7,8 +7,8 @@ export const SEASONS = {
   summer: { name: 'Summer', wet: 'summer-wet-view', day: Date.UTC(2026, 5, 20, 4), crowd: 1, clothes: 'light', seats: true, own: [] },
   autumn: { name: 'Autumn', wet: 'autumn-wet-view', day: Date.UTC(2026, 9, 18, 4), crowd: .9, clothes: 'mild', seats: true, leaves: true, own: [...LIGHT, 'shade.json', 'shade-trees.bin'] },
   winter: { name: 'Winter', day: Date.UTC(2026, 11, 28, 5), crowd: .62, clothes: 'warm', seats: false, own: [...LIGHT, 'shade.json', 'shade-trees.bin', 'shade-v.bin', 'shade-i.bin', 'ways.json'] } }
-/** the season on a date: spring borrows summer's picture until it has one of its own */
-export const seasonOn = (d) => { const k = (d.getMonth() + 1) * 100 + d.getDate(); return k >= 1201 || k < 316 ? 'winter' : k >= 922 ? 'autumn' : 'summer' }
+/** the season at an hour that counts on from 1970 on Detroit's clock: spring borrows summer's picture until it has one of its own */
+export const seasonOn = (all) => { const d = new Date(all * 36e5), k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return k >= 1201 || k < 316 ? 'winter' : k >= 922 ? 'autumn' : 'summer' }
 /** What the sky is doing. grey: how much of it is one even cloud; snow, rain: how hard they fall; wet: how wet the streets are, which outlasts the rain.
  *  all: hours, counting on from day to day; a small number is just an hour of a fixed day: dry, or in winter with snow from the afternoon on.
  *  sky: 'clear', or 'falling' for rain (in winter, snow) all day long; on the fixed day that is one long shower into the evening */
