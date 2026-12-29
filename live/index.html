@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capitol Park, Detroit</title>
+<meta name="description" content="A living painting of Capitol Park in downtown Detroit, on Detroit's own clock. Watch people stroll by, the lamps come on and the weather change. Lean in anywhere.">
+<link rel="canonical" href="https://dills122.github.io/capitol-park-detroit/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Capitol Park, Detroit">
+<meta property="og:description" content="A living painting of Capitol Park in downtown Detroit, on Detroit's own clock. Watch people stroll by, the lamps come on and the weather change. Lean in anywhere.">
+<meta property="og:url" content="https://dills122.github.io/capitol-park-detroit/">
+<meta property="og:image" content="https://dills122.github.io/capitol-park-detroit/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12141c">
+<link rel="icon" href="icon.png">
+<style>
+html,body{margin:0;height:100%;background:#12141c;overflow:hidden}
+#first{position:fixed;inset:-4%;background:center/cover;filter:blur(1.2vmax);opacity:0;animation:come .5s forwards}@keyframes come{to{opacity:1}}
+#wait{position:fixed;left:0;right:0;bottom:12%;margin:0;padding:0 24px;text-align:center;color:#efe6d2;font:italic 17px/1.4 Georgia,serif;text-shadow:0 1px 8px #000,0 0 2px #000;opacity:0;animation:come 1s 1.2s forwards;transition:opacity .6s}.ready #wait,.failed #wait{display:none}
+canvas{position:relative;display:block;width:100vw;height:100vh;height:100dvh;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.6s}
+canvas:active{cursor:grabbing}.ready canvas{opacity:1}
+#say{z-index:3;background:#12141cd0;gap:1em;display:none;position:fixed;inset:0;place-content:center;text-align:center;color:#d8cdb8;font:17px/1.5 Georgia,serif;padding:2em}.failed #say{display:grid}
+#foot{position:fixed;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;color:#efe6d2;font:15px/1.4 Georgia,serif}
+#line{display:grid;justify-items:center;align-items:end;padding:0 20px;text-align:center;font:italic 16px/1.4 Georgia,serif;text-shadow:0 1px 8px #000,0 0 2px #000}#line p{grid-area:1/1;margin:0;opacity:0;transition:opacity 1.6s}.ready #how{opacity:.92;transition-delay:1.2s}.ready #how.gone{opacity:0;transition-delay:0s}#tale.fresh,.awake #tale{opacity:1;transition-duration:.6s}#tale button{pointer-events:auto;font-style:normal;margin-left:.4em;text-shadow:none;background:#14161ed0}
+.pill{display:flex;align-items:center;border-radius:99px;background:#14161ed0;opacity:0;transition:opacity .8s}.awake .pill{opacity:1;pointer-events:auto}#dial{gap:14px;padding:8px 16px}#who{gap:2px;padding:4px}
+button{font:inherit;color:inherit;background:none;border:1px solid #efe6d266;border-radius:99px;padding:2px 12px;cursor:pointer}#who button{border-color:transparent;padding:4px 14px}#who button:hover{background:#efe6d21f}#who button[aria-pressed=true]{background:#e0b978;color:#1b1610}button:focus-visible,#hand:focus-visible{outline:2px solid #e0b978;outline-offset:2px}@media(pointer:coarse){#who button{padding:10px 16px}}
+#hour{min-width:4.8em;text-align:right;font-variant-numeric:tabular-nums}#hand{width:min(38vw,340px);accent-color:#e0b978}#now[hidden]{display:none}#season,#sky{font:inherit;color:inherit;background:none;border:0;padding:2px 0;cursor:pointer}#season option,#sky option{color:#1b1610;background:#efe6d2}#season:focus-visible,#sky:focus-visible{outline:2px solid #e0b978;outline-offset:2px}
+#ears{gap:14px;padding:4px 16px 4px 4px}#ears:not(.on){padding-right:4px}#ears label{white-space:nowrap;display:flex;align-items:center;gap:8px}#ears:not(.on) label{display:none}#ears input{width:min(18vw,110px);accent-color:#e0b978}#sound{border-color:transparent;padding:4px 14px}#sound:hover{background:#efe6d21f}#sound[aria-pressed=true]{background:#e0b978;color:#1b1610}#about{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));width:34px;height:34px;padding:0;color:#efe6d2;background:#14161ed0;border-color:transparent;font:italic 18px/1 Georgia,serif;opacity:0;transition:opacity .8s}.awake~#about,#about:focus-visible{opacity:1}#more{max-width:min(30em,calc(100vw - 40px));box-sizing:border-box;max-height:calc(100dvh - 40px);overflow:auto;padding:22px 26px;border:0;border-radius:18px;color:#efe6d2;background:#181a23;font:16px/1.55 Georgia,serif}#more::backdrop{background:#0b0c1299}#more h1{margin:0 0 .4em;font-size:22px;font-weight:normal}#more p{margin:.7em 0}#more small{color:#c9bfa9;font-size:14px}#more a{color:#e8c68e}#more form{text-align:right;margin:0}
+.touch{display:none}@media(pointer:coarse){.mouse{display:none}.touch{display:inline}}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+@media(pointer:coarse){#sound{padding:10px 16px}#dial{padding:10px 16px}}@media(max-width:640px){#foot{bottom:max(12px,env(safe-area-inset-bottom));gap:8px;font-size:14px}#dial{flex-wrap:wrap;justify-content:center;gap:6px 14px;border-radius:24px;margin:0 12px}#hand{width:min(58vw,300px)}#who button{padding:10px 12px}#ears{gap:10px}#ears label{gap:6px}#ears input{width:15vw}#sound{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<div id="first"></div>
+<script>{const q=new URLSearchParams(location.search),d=new Date(),k=(d.getMonth()+1)*100+d.getDate(),s=["summer","autumn","winter"].includes(q.get("season"))?q.get("season"):k>=1201||k<316?"winter":k>=922?"autumn":"summer",[a,b]={summer:[5.9,21.2],autumn:[7.8,18.8],winter:[8,17.1]}[s],h=q.has("at")?parseFloat(q.get("at")):+new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",hourCycle:"h23",hour:"numeric"}).format(d)+d.getMinutes()/60;document.querySelector("#first").style.backgroundImage=`url(data/first/${s}-${h>a+.4&&h<b-.2?"day":h>a-.7&&h<b+.7?"dusk":"night"}.webp)`}</script>
+<p id="wait" role="status">The picture is on its way.</p>
+<canvas aria-label="Painted view over Capitol Park, Detroit"></canvas>
+<div id="foot">
+<div id="line"><p id="how"><span class="mouse">Scroll or pinch</span><span class="touch">Pinch</span> to lean in. Drag to look around.</p><p id="tale" aria-live="polite"></p></div>
+<div class="row"><div id="who" class="pill" role="group" aria-label="People to keep company"></div>
+<div id="ears" class="pill" role="group" aria-label="Sound"><button id="sound" aria-pressed="false">Sound</button><label>Street<input id="street" type="range" min="0" max="1" step="0.01"></label><label>La Lanterna<input id="tables" type="range" min="0" max="1" step="0.01"></label></div></div>
+<div id="dial" class="pill"><span id="hour"></span><input id="hand" type="range" min="0" max="23.99" step="0.01" aria-label="Time of day"><select id="season" aria-label="Time of year"></select><select id="sky" aria-label="Weather"></select><button id="now" hidden>Now</button></div>
+</div>
+<button id="about" aria-label="About this picture">i</button>
+<dialog id="more" aria-labelledby="named"><h1 id="named">Capitol Park, Detroit</h1>
+<p>The view from the David Stott Building across to the Farwell, on Detroit’s clock and calendar. The sun, the lamps, the weather and the people all keep their own hours, and no two days are the same.</p>
+<p>Scroll or pinch to lean in, drag to look around. Pick a name to keep somebody company. Walt, Biscuit, Nico, Rosa, June and everybody else here are made up. So is the weather: it follows the time of year, not today’s forecast.</p>
+<p><small>Streets and buildings from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, © OpenStreetMap contributors, ODbL. Everybody’s days are kept by <a href="https://github.com/dills122/ordinary-hours" target="_blank" rel="noopener">Ordinary Hours</a>. The brushwork began with <a href="https://github.com/dills122/open-all-night" target="_blank" rel="noopener">Open All Night</a>. Modelled and lit in Blender, painted live with three.js. Every sound is made by the page itself. <a href="films/">Watch the films</a>, or see <a href="https://github.com/dills122/capitol-park-detroit" target="_blank" rel="noopener">how it is made</a>.</small></p>
+<form method="dialog"><button autofocus>Back to the park</button></form></dialog>
+<div id="say"><span>This picture needs a browser with WebGL 2.</span></div>
+<script type="module">const slow = setTimeout(() => { document.querySelector("#wait").textContent = "Still on its way. The first visit takes about 15 MB." }, 12000)
+import("./main.js").catch((e) => { window.failed ??= String(e.stack ?? e); document.body.classList.add("failed"); if (document.createElement("canvas").getContext("webgl2")) { const say = document.querySelector("#say"), again = document.createElement("button"); say.firstChild.textContent = "The picture did not arrive in one piece."; again.textContent = "Try again"; again.onclick = () => location.reload(); say.append(again) } }).finally(() => clearTimeout(slow))
+const more = document.querySelector("#more"); document.querySelector("#about").onclick = () => more.showModal(); more.onclick = (e) => { if (e.target === more) more.close() }</script>
+</html>

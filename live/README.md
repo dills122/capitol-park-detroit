@@ -1,0 +1,40 @@
+# Capitol Park, live
+
+The painted view from the Stott, moving, at any hour. Blender's empty city comes as pictures of its light in parts: sky from overhead and from three sides, street lamps, shops, and every window. The browser mixes those for the minute on Detroit's clock, adds the sun with real shadows, lays a wet city over the dry one when it rains, puts live people, dogs and cars in, then paints the whole frame with Open All Night's brush.
+
+    node serve.mjs 4330                                            # then open http://127.0.0.1:4330
+    node check.mjs [walk|regulars|guests|day|detail|calm|speed]    # snaps and collisions, three weeks of the regulars, ten days of guests at La Lanterna, a whole day of light, windows surviving the brush, paint flicker, time per frame
+    node look.mjs outdir 1600x900 name:1000:1.4,.1,.2::18.5        # one picture: moment, center x, center y, height seen, then the hour
+    node film.mjs out.mp4 1920x1080 27 "1000;.8889,.5,1@0;…" "5@0;25@27"   # a clip, and how the day runs in it
+    node lost.mjs winter 21 .8889 .5 1 6 40 out.jpg                 # how many people the paint hides, and pictures of the worst (W=1920 FINE=4 for a picture size and brush)
+    node listen.mjs outdir 24 supper:summer:clear:19.5:1.18:.36:.15 # records the sound of a moment: loudness, clicks, a .wav and a picture of it (DAY=24 squeezes a whole day in)
+    node film.mjs out.mp4 1920x1080 1 scenes.json                  # short real-time scenes, each keeping somebody company; THEN=scenes-winter.json puts them after a day
+
+In the page, move the mouse for the time slider; Now goes back to the real time. `?at=18:30` starts at an hour, `?rate=720` runs the day faster, `?t=1000` fixes the walkers' clock, `?fine=4` uses a lighter brush, `?who=june` (or `walt`, `host`) leans in on somebody. `?season=winter` (or `autumn`, `summer`) picks the time of year; otherwise it goes by the date. `?sky=clear` or `?sky=falling` (rain, or snow in winter) picks the weather, `?sound=1` starts with sound. Each season's sun keeps the hours of one day: 20 June, 18 October, 28 December. The tools take `SEASON=winter` and `SKY=falling` in front instead, and use a dry summer day without them.
+
+| File | What it does |
+|---|---|
+| `day.js` | where the sun stands, sky color, lamps, haze, and who has a light on, for any minute |
+| `shade.js` | the sun's shadows: city and trees (redrawn as the sun moves), people and cars (every frame) |
+| `season.js` | what changes with the time of year: picture, sun, clothes, how many people; and the weather, which is made up: snow on about three winter days in five, showers on a third of summer days, longer rain on four autumn days in ten |
+| `hours.js` | how many people, diners and cars are out at each hour, and who minds the rain |
+| `stage.js` | mixes the light, puts city, figures, glow, color and paint together; loads sharper pieces as you lean in; falling snow and rain |
+| `figures.js` | draws people, dogs, cars, lit by light measured in Blender at the spot where they stand |
+| `cast.js` | who is out: walks, pauses, talk, sips, crossing lights. Everything follows from the clock, nothing is stored |
+| `life.js` | the regulars' days, as Ordinary Hours sees them: habits, and what follows from what. One world per month |
+| `regulars.js` | how that looks: sitting down, crouching to a dog, carrying a tray, June's room behind the glass; also the words under a name |
+| `diners.js` | La Lanterna's guests: out of the door, to their chair, and back in |
+| `spots.js` | the regulars' own bench, table and corners, and the ways between them |
+| `sound.js` | what you hear from where you look: cars where you see them, tables as loud as they are full, rain, birds, crickets |
+| `noises.js` | makes every one of those sounds from numbers, beside the page. No recordings |
+| `traffic.js` | signals (80 s round) and slow cars |
+| `routes.mjs` | finds walkable ways around everything in the square → `data/routes.json`; to La Lanterna's chairs, and for the regulars, ways you can see from up here → `data/ways.json` |
+| `seen.mjs` | which ground can be seen past trees and umbrellas → `data/seen.json` |
+| `data/first/` | the blurred glimpse shown while the picture loads |
+| `data/<season>-wet-view/` | the city after rain. Distances and window numbers come from the dry picture |
+| `data/<season>/` | files that differ from summer's |
+| `data/` | made by `../blender`. Do not edit by hand |
+
+Rebuild after changing the scene (from `../blender`, each line `blender -b … -P`, see the top of each file): `scene.py -- build summer` → `parts.py -- view summer 1,4 32` (~50 min) → `pack.py -- parts summer-view whole`, then `0` and `1` side by side → `live.py` with `light a`, `light b`, `light s0` to `light s5`, `ground`, `cars`, `shadows` → `sky.py` (only if the sky model changes) → copy `build/summer-place.json` to `data/place.json` → `node seen.mjs` → `node routes.mjs` → `node squeeze.mjs`. Autumn and winter go the same way with their own name, up to `shadows` (their `live.py` files land in `data/<season>/`; no `cars` or `sky.py`), then `SEASON=winter node routes.mjs`. Rain needs only `parts.py -- view summer-wet 1,4 32` (~35 min) and `pack.py -- parts summer-wet-view whole`, `0`, `1`; the same for autumn.
+
+Map data needs its OpenStreetMap credit on the page; it is behind the i in the corner. The painter is MIT (see `LICENSE-open-all-night.txt`); ours differs in one place: until night it judges contrast against how dark a spot is, so windows in shade keep their small strokes, more so leaning in. Ordinary Hours is MIT too (`vendor/ORDINARY-HOURS-LICENSE.txt`, version 0.3.0-alpha.7).
