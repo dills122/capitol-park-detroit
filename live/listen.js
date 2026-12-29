@@ -1,5 +1,5 @@
 // The sound of the place, off until you ask for it, with a volume each for the music, the street and the restaurant.
-const $ = (s) => document.querySelector(s), KEY = 'capitol-park-volume', START = { music: .3, street: .7, tables: .7 }
+const $ = (s) => document.querySelector(s), KEY = 'capitol-park-volumes', START = { music: .1, street: .3, tables: .3 } // KEY changed with the first settings, so that nobody keeps the older, louder ones
 const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} }, load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {} } catch { return {} } }
 export function listen(season) {
   const speaker = $('#speaker'), adjust = $('#adjust'), mix = $('#mix'), next = $('#next'), song = $('#song'), kept = { ...START, ...load() }; let sound = null, music = null, asked = false, lost = false, name = null, heard = 0, hark = 0

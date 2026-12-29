@@ -2,14 +2,14 @@
 // Everything follows the picture: a car is heard where it is seen, the tables are as loud as they are full, and leaning in brings a place closer. The sounds themselves are made in noises.js.
 import { dice } from './people.js'
 import { walkers, diners } from './hours.js'
-// how strong each slider makes its sound. The music is set so that its first setting, 30%, sits just under a quiet street
-const strength = (which, v) => which === 'music' ? 1.6 * v ** 1.15 : 1.6 * v * v
+// how strong a slider makes its sound. At the first settings (listen.js) the music stays under the street, even on a quiet winter night
+const strength = (v) => 1.6 * v * v
 export const KINDS = ['air', 'talk-a', 'talk-b', 'clinks', 'room', 'rain-a', 'rain-b', 'sparrows', 'robins', 'crickets']
 const roll = dice('sound'), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ramp = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k) }, mix = (a, b, k) => a + (b - a) * k, TABLES = [21.2, 9.2, 1], CARS = 5
 export class Sound {
   // ctx: where to play. season: summer, autumn or winter. shift: where to begin in the endless list of chances
   constructor(ctx, season, shift = 0) {
-    this.ctx = ctx; this.season = season; this.shift = shift; this.takes = {}; this.voices = []; this.slot = {}; this.on = false; this.volume = { music: .3, street: .7, tables: .7 }
+    this.ctx = ctx; this.season = season; this.shift = shift; this.takes = {}; this.voices = []; this.slot = {}; this.on = false; this.volume = { music: .1, street: .3, tables: .3 }
     const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g }, F = (type, f, to, q = .5) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b }; Object.assign(this, { G, F })
     const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -16; soft.knee.value = 12; soft.ratio.value = 6; soft.attack.value = .01; soft.release.value = .4; soft.connect(ctx.destination); this.master = G(0, soft); this.music = G(0, this.master)
     // the street, muffled by snow; the tables, muffled when everybody sits indoors
@@ -29,7 +29,7 @@ export class Sound {
   /** turn everything on or off, over a moment */
   play(on) { this.on = on; const { master, ctx } = this, now = ctx.currentTime; master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(on ? 1 : 0, now, on ? .7 : .18) }
   /** which: music, street or tables; v: 0 to 1 as on the slider */
-  loud(which, v) { this.volume[which] = v; this[which].gain.setTargetAtTime(strength(which, v), this.ctx.currentTime, .06) }
+  loud(which, v) { this.volume[which] = v; this[which].gain.setTargetAtTime(strength(v), this.ctx.currentTime, .06) }
   #to(param, v, soft = .5) { if (param) param.setTargetAtTime(v, this.ctx.currentTime, soft) }
   // one short sound: which take, how loud, where, how fast, straight into the street or among the tables
   #once(kind, take, at, gain, pan, speed, to, echo) { const { ctx } = this, b = this.takes[kind]?.[take]; if (!b || gain < .0004) return; const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = b; s.playbackRate.value = speed; g.gain.value = gain; p.pan.value = clamp(pan, -1, 1); s.connect(g).connect(p).connect(to); if (echo) p.connect(echo); s.start(at); s.onended = () => p.disconnect() }
