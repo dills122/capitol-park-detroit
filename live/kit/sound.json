@@ -1,0 +1,8 @@
+{
+  "component": "sound",
+  "version": "0.1.0-preview.5",
+  "commit": "561a98dd0a2fd6a249b6589fc18e698121a86da8",
+  "files": {
+    "page/sound/adaptive.js": "1b6e8eb85973b8e4ab0055ebc6329c17804e642242201ee01282c463b2c38d77"
+  }
+}

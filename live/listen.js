@@ -1,19 +1,125 @@
-// The sound of the place, off until you ask for it, with a volume each for the music, the street and the restaurant.
-const $ = (s) => document.querySelector(s), KEY = 'capitol-park-volumes', START = { music: .1, street: .3, tables: .3 } // KEY changed with the first settings, so that nobody keeps the older, louder ones
-const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)) } catch {} }, load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {} } catch { return {} } }
-export function listen(season) {
-  const speaker = $('#speaker'), adjust = $('#adjust'), mix = $('#mix'), next = $('#next'), song = $('#song'), kept = { ...START, ...load() }; let sound = null, music = null, asked = false, lost = false, name = null, heard = 0, hark = 0
-  const panel = (show) => { mix.hidden = !show; adjust.setAttribute('aria-expanded', show) }
-  const show = () => { const s = asked ? 'Mute sound' : 'Turn on sound'; speaker.setAttribute('aria-label', s); speaker.setAttribute('aria-pressed', asked); speaker.title = s + ' (M)'; $('#waves').setAttribute('d', asked ? 'M16 8q4 4 0 8m2-11q7 7 0 14' : 'm16 10 5 5m0-5-5 5'); next.disabled = !asked || !music; song.textContent = lost ? 'No sound here' : !asked ? 'Sound off' : name === null ? 'Tuning in…' : name || 'Just the park' }
-  const begin = async () => { const ctx = new AudioContext({ latencyHint: 'playback' }); if (navigator.audioSession) navigator.audioSession.type = 'playback'; ctx.resume(); const [{ Sound, KINDS }, { Music }] = await Promise.all([import('./sound.js'), import('./music.js')]); sound = new Sound(ctx, season, Math.floor(Math.random() * 1e6)); music = new Music(ctx, sound.music, (n) => { name = n; show() }); for (const k in START) sound.loud(k, kept[k])
-    for (let i = 0; i < 2; i++) { const maker = new Worker(new URL('./noises.js', import.meta.url), { type: 'module' }), mine = KINDS.filter((_, n) => n % 2 === i); let left = mine.length; maker.onmessage = (e) => { sound.add(e.data); if (!--left) maker.terminate() }; maker.postMessage({ kinds: mine, hz: ctx.sampleRate }) } }
-  let starting = null; const sync = async () => { show(); if (asked && !sound) try { await (starting ??= begin()) } catch { starting = null; asked = false; lost = true; panel(true); return show() }
-    if (!sound) return; clearTimeout(heard); if (asked && !document.hidden) { sound.ctx.resume(); sound.play(true) } else { sound.play(false); heard = setTimeout(() => sound.ctx.suspend(), 1200) } show() }
-  const turn = (on) => { asked = on; lost = false; sync() }
-  for (const k in START) { const s = $('#' + k), pct = $('#' + k + 'Pct'), say = () => { const p = Math.round(kept[k] * 100) + '%'; s.style.setProperty('--level', p); s.setAttribute('aria-valuetext', p); pct.value = p }; s.value = kept[k] * 100; say(); s.addEventListener('input', () => { kept[k] = s.value / 100; sound?.loud(k, kept[k]); say(); save(kept) }) }
-  speaker.addEventListener('click', () => turn(!asked)); adjust.addEventListener('click', () => panel(mix.hidden)); next.addEventListener('click', () => music?.next()); document.addEventListener('visibilitychange', () => { if (sound) sync() })
-  const box = $('#audio'); addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) panel(false); if (asked) sound?.ctx.resume() }, { passive: true }); box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) panel(false) }); show()
-  return { turn, panel, get on() { return asked }, get open() { return !mix.hidden }, get playing() { return { state: sound?.ctx.state ?? 'none', name, which: music?.which } },
-    /** scene: a function that says what there is to hear, asked a few times a second */
-    tick(ms, scene) { if (!sound?.on || ms - hark < 120) return; hark = ms; const o = scene(); sound.tick(o); music.tick(o.D.lamps) } }
+import { parkScene } from './park-sound.js'
+import { recordings } from './music.js'
+import { stottSound } from './sound.js'
+
+const KEY = 'capitol-park-detroit.mix.v1'
+const channels = ['music', 'street', 'tables']
+const sliders = [...channels, 'trafficTrim', 'peopleTrim', 'weatherTrim']
+
+// Restore deliberate changes but leave the old default values to the SDK.
+export function preferences(storage) {
+  try {
+    const stored = JSON.parse(storage.getItem(KEY))
+    if (stored && typeof stored === 'object') return stored
+    const old = JSON.parse(storage.getItem('capitol-park-volumes'))
+    const result = {}
+    for (const [key, initial] of Object.entries({ music: .1, street: .3, tables: .3 })) {
+      const v = old?.[key]
+      if (Number.isFinite(v) && v >= 0 && v <= 1 && v !== initial) result[key] = Math.round(v * 100)
+    }
+    return result
+  } catch { return {} }
+}
+
+export function listen({ nodes, panel }) {
+  const { speaker, next, song, soundScene, focusSound } = nodes
+  let ctx, audio, pending, title = '', wanted = false, revision = 0, timer, last = -Infinity
+  let saved = {}
+  try { saved = preferences(localStorage) } catch {}
+  let follow = saved.follow !== false
+  const silent = () => channels.every(k => nodes[k].valueAsNumber === 0)
+  function show() {
+    speaker.setAttribute('aria-pressed', wanted)
+    speaker.setAttribute('aria-label', wanted ? 'Mute sound' : 'Enable sound')
+    speaker.title = speaker.getAttribute('aria-label') + ' (M)'
+    song.textContent = !wanted ? 'Sound off' : silent() ? 'Raise a volume to listen' : title || 'Tuning in…'
+    next.disabled = !wanted || !audio
+    if (!wanted) soundScene.textContent = 'Sound off'
+  }
+  function apply(save = false) {
+    const levels = {}
+    for (const key of sliders) {
+      const input = nodes[key]
+      levels[key] = input.valueAsNumber / 100
+      input.setAttribute('aria-valuetext', input.value + '%')
+      nodes[key + 'Pct'].value = input.value + '%'
+      saved[key] = input.valueAsNumber
+    }
+    saved.follow = follow
+    focusSound.textContent = follow ? 'Follow zoom' : 'Fixed window'
+    focusSound.setAttribute('aria-pressed', follow)
+    audio?.levels(levels)
+    show()
+    if (save) try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch {}
+  }
+  for (const key of sliders) {
+    const value = saved[key]
+    if (Number.isFinite(value) && value >= 0 && value <= Number(nodes[key].max)) nodes[key].value = value
+    nodes[key].addEventListener('input', () => apply(true))
+  }
+  focusSound.onclick = () => { follow = !follow; apply(true) }
+  apply()
+
+  async function sync() {
+    const current = ++revision
+    clearTimeout(timer)
+    show()
+    if (!wanted || document.hidden) {
+      audio?.audible(false)
+      if (ctx) timer = setTimeout(() => ctx.suspend().catch(() => {}), 300)
+      return
+    }
+    try {
+      if (!ctx) {
+        ctx = new AudioContext({ latencyHint: 'playback', sampleRate: 32000 })
+        // An optional platform hint must never prevent playback.
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch {}
+      }
+      const wake = ctx.resume()
+      pending ??= recordings(ctx).then(bank => stottSound(ctx, bank, name => { title = name; show() }))
+      const [ready] = await Promise.all([pending, wake])
+      if (current !== revision) return
+      audio = ready
+      apply()
+      audio.audible(true)
+      last = -Infinity
+      show()
+    } catch (error) {
+      if (current !== revision) return
+      pending = null
+      wanted = false
+      ctx?.suspend().catch(() => {})
+      show()
+      song.textContent = 'Tap the speaker to retry'
+      panel(true)
+      console.warn(error)
+    }
+  }
+  function turn(on) {
+    wanted = on
+    if (on && silent()) {
+      panel(true)
+    }
+    sync()
+  }
+  speaker.onclick = () => turn(!wanted)
+  next.onclick = () => audio?.next()
+  document.addEventListener('visibilitychange', sync)
+  // A seasonal reload may need another gesture to unlock the audio context.
+  addEventListener('pointerdown', () => {
+    if (wanted && ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
+  }, { passive: true })
+  return {
+    turn, panel, get on() { return wanted }, get open() { return !nodes.mix.hidden },
+    get playing() { return { state: ctx?.state ?? 'none', name: title, status: audio?.status() } },
+    tick(ms, scene) {
+      if (!wanted || !audio || document.hidden || ms - last < 110) return
+      last = ms
+      const s = parkScene(scene(), follow)
+      audio.update(s)
+      const label = s.snow > .1 ? 'Snow' : s.rain > .1 ? 'Rain' : s.night ? 'After hours'
+        : s.hour < 10 ? 'Morning' : s.hour < 14 ? 'Lunch' : s.hour < 17 ? 'Afternoon' : 'Evening'
+      if (soundScene.textContent !== label) soundScene.textContent = label
+    },
+  }
 }
