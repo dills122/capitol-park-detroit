@@ -1,5 +1,6 @@
 // Everything around the picture: live and visits, the track of the day, the daybook, sound, and leaning in. It opens live and comes back to it.
 import { Clock, dayOf, hourOf, keyOf, fromKey, timeLabel, dateLabel, sunTimes } from './clock.js'
+import { ASPECT } from './stage.js'
 import { View } from './view.js'
 import { seasonOn } from './season.js'
 import { phase, moments, SCENES, sceneAt } from './daybook.js'
@@ -12,8 +13,14 @@ export function wanted(q, now) {
   let d = date ?? dayOf(now); if (date === null && !fits(d)) { const y = keyOf(now).slice(0, 4); d = fromKey(y + ({ summer: '-06-20', autumn: '-10-18', winter: '-12-28' }[season] ?? keyOf(now).slice(4))) }
   if (q.has('at') || d !== dayOf(now)) o.all = d + (q.has('at') ? hours(q.get('at')) : hourOf(now)); return o
 }
-export function open({ q, clock, first, season, canvas, stage, regulars, resize, draw, setSky, STEPS }) {
-  const view = new View(), ears = listen(season), winter = season === 'winter', book = $('#daybook'), slider = $('#time'), tale = $('#tale'), calm = matchMedia('(prefers-reduced-motion: reduce)'); let sky = first.sky, stale = 0, turning = 0
+export function open({ q, clock, first, season, canvas, stage, cast, regulars, resize, draw, setSky, STEPS }) {
+  const overlay = LivingControls.mount({
+    title: 'Capitol Park', subtitle: 'From the David Stott', place: 'Detroit, MI',
+    channels: { music: 'Music', street: 'Street', tables: 'La Lanterna' },
+    levels: { tables: 20 }, resetTitle: 'Restore the Stott view (0)',
+    moments: { lunch: 'Lunch at La Lanterna', rush: 'Evening rush', rain: 'Rain on Griswold', snow: 'Snow at dusk', night: 'After midnight' },
+  })
+  const view = new View(), ears = listen(overlay), winter = season === 'winter', book = $('#daybook'), slider = $('#time'), tale = $('#tale'), calm = matchMedia('(prefers-reduced-motion: reduce)'); let sky = first.sky, stale = 0, turning = 0
   if (q.has('t')) clock.t = +q.get('t'); if (first.all !== null || sky !== 'any') clock.visit(first.all ?? clock.all, true); if (q.has('rate')) { clock.visit(clock.all, true); clock.rate = +q.get('rate') } if (calm.matches) clock.pause()
 
   // --- going to another moment. A small step just happens; a jump fades out and in; another season is another picture, so the page opens again in it
@@ -23,6 +30,20 @@ export function open({ q, clock, first, season, canvas, stage, regulars, resize,
   const live = () => { const now = new Clock().all; if (seasonOn(now) !== season) return reopen({}); if (location.search) history.replaceState(null, '', location.pathname); const back = () => { if (sky !== 'any') setSky(sky = 'any'); clock.live(); told() }; clock.mode === 'live' ? back() : fade(back) }
   const watch = () => { if (clock.mode === 'day') { clock.visit(clock.all, true); return told() } const was = { mode: clock.mode, all: clock.all, running: clock.running }; fade(() => { clock.watch(() => { told(); setTimeout(() => { if (clock.mode !== 'visit' || Math.abs(clock.all - clock.end) > .02) return; was.mode === 'live' ? live() : go(was.all, { play: was.running }) }, 2600) }); told() }) }
   const pause = () => { clock.pause(); told() }
+
+  const listeningTimes = {
+    lunch: ['07-15', 12.5], rush: ['09-17', 17.4], rain: ['09-26', 18.2, 'falling'],
+    snow: ['01-16', 17.2, 'falling'], night: ['08-22', 2.5],
+  }
+  $('#hearAt').onchange = ({ target }) => {
+    const year = keyOf(clock.all).slice(0, 4)
+    const [date, at, air = 'clear'] = listeningTimes[target.value]
+    target.value = ''
+    overlay.panel(false)
+    leave()
+    view.home()
+    go(fromKey(year + '-' + date) + at, { air, play: true })
+  }
 
   // --- the words and the track
   let day = null, minute = '', cue = ''; const told = () => { stale = Math.max(stale, 40); const tour = clock.mode === 'day'; $('#pause').setAttribute('aria-label', clock.running ? 'Pause' : 'Play'); $('#toggle').setAttribute('d', clock.running ? HOLD : PLAY); $('#live').setAttribute('aria-pressed', clock.mode === 'live'); $('#tour').setAttribute('aria-pressed', tour); $('#tour span').textContent = tour ? 'Stay here' : 'Watch a day'; $('#tour').setAttribute('aria-label', tour ? 'Stay here' : 'Watch a day'); $('#tour').title = tour ? 'Stay at this hour' : 'Watch a day in 90 seconds'; $('#place').textContent = tour ? 'A day · Detroit' : 'Detroit, MI' }
@@ -51,7 +72,7 @@ export function open({ q, clock, first, season, canvas, stage, regulars, resize,
   $('#live').addEventListener('click', live); $('#tour').addEventListener('click', watch); $('#pause').addEventListener('click', pause); $('#fit').addEventListener('click', fit); $('#closer').addEventListener('click', () => zoom(.72)); $('#wider').addEventListener('click', () => zoom(1 / .72)); $('#center').addEventListener('click', home)
   if (!document.fullscreenEnabled) $('#full').hidden = true; $('#full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}))
   const KEYS = { ' ': pause, l: live, d: () => go(dayOf(clock.all) + 12.6), n: () => go(dayOf(clock.all) + 22), f: fit, m: () => ears.turn(!ears.on), 0: home, '+': () => zoom(.75), '=': () => zoom(.75), '-': () => zoom(1.33), ArrowLeft: () => { leave(); view.move(-.12, 0) }, ArrowRight: () => { leave(); view.move(.12, 0) }, ArrowUp: () => { leave(); view.move(0, .12) }, ArrowDown: () => { leave(); view.move(0, -.12) } }
-  addEventListener('keydown', (e) => { reveal(); if (book.open || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape') { if (ears.open) { ears.panel(false); $('#adjust').focus() } else home(); return } const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k || e.target.closest?.('input,select') || e.key === ' ' && e.target.closest?.('button') || e.repeat && !/^Arrow|[-+=]/.test(e.key)) return; e.preventDefault(); k() })
+  addEventListener('keydown', (e) => { reveal(); if (book.open || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape') { if (ears.open) { ears.panel(false); $('#adjust').focus() } else home(); return } const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k || e.target.closest?.('input,select,summary') || e.key === ' ' && e.target.closest?.('button') || e.repeat && !/^Arrow|[-+=]/.test(e.key)) return; e.preventDefault(); k() })
 
   // --- fingers and the mouse on the picture
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); view.at(Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 30 : 1))) * (e.ctrlKey ? .012 : .0028)), e.clientX, e.clientY); lens() }, { passive: false })
@@ -70,6 +91,9 @@ export function open({ q, clock, first, season, canvas, stage, regulars, resize,
   addEventListener('resize', size); size(); if (PEOPLE.includes(q.get('who'))) meet(q.get('who')); view.jump(); if (q.has('sound')) ears.turn(true); told(); reveal()
   window.pace = () => ({ frames: n, ms: spent / n, step, size: [canvas.width, canvas.height] }); window.tuned = { clock, view, ears, get sky() { return sky }, get whom() { return whom }, live, go }
   const loop = (ms) => { requestAnimationFrame(loop); if (document.hidden) return; const gone = ms - last; if (gone < 1000 / +(q.get('fps') ?? 30) - 3 || !clock.running && view.settled && --stale < 0 && gone < 240) return; last = ms; n++; spent += Math.min(gone, 500); slow = gone < 400 && clock.running ? slow * .97 + (gone > 46 ? .03 : 0) : slow; if (n > 60 && slow > .5 && step < STEPS.length - 1 && !q.has('fine')) { step++; slow = 0; n = 1; spent = gone; size() }
-    clock.step(); if (clock.mode === 'live' && seasonOn(clock.all) !== season && !document.body.classList.contains('away')) reopen({}); company(ms); const f = view.step(gone, whom ? 520 : 160), cars = draw(clock.t, f, clock.all, clock.rate); ears.tick(ms, () => ({ hour: hourOf(clock.all), view: { cx: f.x + f.w / 2, cy: f.y + f.h / 2, h: f.h, w: f.w }, cars: clock.running ? cars : [], D: stage.D, place: (p) => stage.whereabouts(p), quick: clock.rate > 20 })); show(); if (!window.ready) { window.ready = true; document.body.classList.add('ready') } }
+    clock.step(); if (clock.mode === 'live' && seasonOn(clock.all) !== season && !document.body.classList.contains('away')) reopen({}); company(ms); const f = view.step(gone, whom ? 520 : 160), cars = draw(clock.t, f, clock.all, clock.rate); ears.tick(ms, () => ({
+      all: clock.all, seconds: clock.t, speed: clock.rate, moving: clock.running, season,
+      view: f, stage, aspect: ASPECT, ...cast.streetLife, cars,
+    })); show(); if (!window.ready) { window.ready = true; document.body.classList.add('ready') } }
   requestAnimationFrame(loop)
 }

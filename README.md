@@ -14,7 +14,7 @@ Move the mouse, or tap, for the controls. Scroll or pinch to lean in, drag to lo
 - **Watch a day** runs one whole day, dawn to one at night, in 90 seconds
 - **The track** along the bottom moves to another hour
 - **The daybook** goes to another date, season or weather, lists what is worth seeing that day, and finds the people below
-- **Sound** is off until you ask for it, with a slider each for the music, the street and La Lanterna
+- **Sound** starts muted. Click the speaker or press **M**. The arrow opens separate sliders for Music, Street and La Lanterna, controls for cars, voices and weather, and a choice between following the view and listening from a fixed window
 
 - **Walt & Biscuit** live across the square. Out at dawn, noon and dusk; the evening walk goes home by way of La Lanterna.
 - **Nico** waits tables at La Lanterna, lunch and dinner. Rosa has Tuesdays. Both drop everything for Biscuit.
@@ -54,7 +54,7 @@ Then open <http://127.0.0.1:4330>.
 
 ## How it is made
 
-The square and its buildings are built from code in Blender, from map data. Blender renders the empty city once for each season, as separate pictures of its light: the sky from several sides, street lamps, shops, and every window. The page mixes those for the minute on Detroit's clock, adds the sun with real shadows, puts in live people, dogs and cars, then paints the whole frame in layers of brushwork, again and again. The page makes every street sound itself, with no recordings; only the two pieces of music are.
+The square and its buildings are built from code in Blender, from map data. Blender renders the empty city once for each season, as separate pictures of its light: the sky from several sides, street lamps, shops, and every window. The page mixes those for the minute on Detroit's clock, adds the sun with real shadows, puts in live people, dogs and cars, then paints the whole frame in layers of brushwork, again and again. The shared sound player follows the moving cars, visible walkers, occupied seats, time of day and weather. It loads recordings only when you turn on sound.
 
 | Folder | |
 |---|---|
@@ -65,7 +65,8 @@ The square and its buildings are built from code in Blender, from map data. Blen
 
 - Streets and building outlines © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The map files made from them (`blender/map/`, and `place.json`, `routes.json` and `ways.json` in `live/data/`) are under the same license.
 - Brushwork from [Open All Night](https://github.com/dills122/open-all-night), days kept by [Ordinary Hours](https://github.com/dills122/ordinary-hours), drawn with [three.js](https://threejs.org), all MIT.
-- Controls in the style of [Library Street](https://github.com/dills122/library-street) and [another painting of this view](https://github.com/dills122/capitol-park). The music, *Warm Stone* and *After Eleven*, comes from that painting and was made with OpenAI Sound.
+- Sound player and controls from the [Living Painting Kit](https://github.com/dills122/living-painting-kit). *Warm Stone* and *After Eleven* were made with OpenAI Sound for [the other Capitol Park painting](https://github.com/dills122/capitol-park).
+- [Street recordings by Joseph Sardin and additional music by HoliznaCC0](live/Sources.json) are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - Lettering in [Cormorant](https://github.com/CatharsisFonts/Cormorant), under the SIL Open Font License (`live/fonts/`).
 - Everything else here is under the [MIT License](LICENSE).
 
