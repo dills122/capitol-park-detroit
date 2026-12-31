@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: cd live && node --test pace.test.mjs && node check.mjs walk && node check.mjs regulars && node check.mjs guests
+      - run: cd live && node --test pace.test.mjs first.test.mjs shapes.test.mjs && node check.mjs walk && node check.mjs regulars && node check.mjs guests
         env: { SEASON: '${{ matrix.season }}' }
   publish:
     outputs:

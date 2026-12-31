@@ -41,7 +41,8 @@ The page opens live: Detroit's real date and time, the season that goes with it,
 | `traffic.js` | signals (80 s round) and slow cars |
 | `routes.mjs` | finds walkable ways around everything in the square → `data/routes.json`; to La Lanterna's chairs, and for the regulars, ways you can see from up here → `data/ways.json` |
 | `seen.mjs` | which ground can be seen past trees and umbrellas → `data/seen.json` |
-| `data/first/` | the blurred glimpse shown while the picture loads |
+| `data/stills/` | finished paintings of every season, sky and hour, without anybody in them. One of them hangs there within a moment, until the living one takes over (`glimpse.js`, `start.js`). Remake them with `node stills.mjs` after anything about the scene has changed |
+| `data/shapes.bin` | everything that throws a shadow, packed small without losing anything (`shapes.js`). `squeeze.mjs` makes it from the `shade-v.bin` and `shade-i.bin` that come from Blender |
 | `data/<season>-wet-view/` | the city after rain. Distances and window numbers come from the dry picture |
 | `data/<season>/` | files that differ from summer's |
 | `data/` | made by `../blender`. Do not edit by hand |

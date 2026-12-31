@@ -6,7 +6,7 @@ const LIGHT = ['a', 'b', 's0', 's1', 's2', 's3', 's4', 's5'].map((k) => `light-$
 export const SEASONS = {
   summer: { name: 'Summer', wet: 'summer-wet-view', day: Date.UTC(2026, 5, 20, 4), crowd: 1, clothes: 'light', seats: true, own: [] },
   autumn: { name: 'Autumn', wet: 'autumn-wet-view', day: Date.UTC(2026, 9, 18, 4), crowd: .9, clothes: 'mild', seats: true, leaves: true, own: [...LIGHT, 'shade.json', 'shade-trees.bin'] },
-  winter: { name: 'Winter', day: Date.UTC(2026, 11, 28, 5), crowd: .62, clothes: 'warm', seats: false, own: [...LIGHT, 'shade.json', 'shade-trees.bin', 'shade-v.bin', 'shade-i.bin', 'ways.json'] } }
+  winter: { name: 'Winter', day: Date.UTC(2026, 11, 28, 5), crowd: .62, clothes: 'warm', seats: false, own: [...LIGHT, 'shade.json', 'shade-trees.bin', 'shapes.bin', 'ways.json'] } }
 /** the season at an hour that counts on from 1970 on Detroit's clock: spring borrows summer's picture until it has one of its own */
 export const seasonOn = (all) => { const d = new Date(all * 36e5), k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return k >= 1201 || k < 316 ? 'winter' : k >= 922 ? 'autumn' : 'summer' }
 /** What the sky is doing. grey: how much of it is one even cloud; snow, rain: how hard they fall; wet: how wet the streets are, which outlasts the rain.
