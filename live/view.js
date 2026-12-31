@@ -16,6 +16,8 @@ export class View {
   move(x, y) { this.goal.cx += x * this.goal.h; this.goal.cy += y * this.goal.h; this.hold() }
   home() { this.goal = { ...MIDDLE }; this.hold() }
   jump() { this.now = { ...this.goal } }
+  /** the part of the picture on the page just now */
+  get seen() { return framed(this.now, this.a) }
   /** glide there; soft: how lazily, in ms */
   step(gone, soft) { const k = 1 - Math.exp(-Math.min(gone, 100) / soft), { goal, now } = this; now.h *= (goal.h / now.h) ** k; now.cx += (goal.cx - now.cx) * k; now.cy += (goal.cy - now.cy) * k; return framed(now, this.a) }
   get settled() { const { goal, now } = this; return Math.hypot(goal.cx - now.cx, goal.cy - now.cy, goal.h - now.h) < 2e-4 * now.h }

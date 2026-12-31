@@ -27,10 +27,12 @@ const HIDDEN = { 'riverEast>farwellDoor': 36 } // seconds that a walk goes on be
 export class Regulars {
   constructor(cast, W, room) { const fit = OUTFITS[cast.season?.clothes] ?? {}; this.looks = Object.fromEntries(Object.entries(LOOKS).map(([k, w]) => [k, { ...w, ...fit[k] }])); this.biscuit = { ...BISCUIT, ...fit.dog }; this.cold = !!W.cold; this.cast = cast; this.W = W; this.room = room; this.ways = Object.fromEntries(Object.entries(W.ways).map(([k, r]) => [k, cast.measure(r)])); this.roll = dice('regulars'); this.places = {}; this.serving = new Map() }
   /** what each of them is doing at an hour that counts on from day to day */
-  read(all) { const ms = Math.round((all < 1000 ? STILL + all : all) * HOUR); if (this.last?.ms === ms) return this.last
-    if (!(ms >= this.world?.epoch && ms < this.until)) { this.world = month(ms, this.W); const e = new Date(this.world.epoch); this.until = Date.UTC(e.getUTCFullYear(), e.getUTCMonth() + 1, 1) + 4 * HOUR; this.day = null }
+  read(all) { const ms = Math.round((all < 1000 ? STILL + all : all) * HOUR); if (this.last?.ms === ms) return this.last; this.#open(ms)
     const day = Math.floor((ms - this.world.epoch) / DAY); if (day !== this.day) { this.world.at(this.world.epoch + day * DAY); this.world.save(); this.day = day } // so that turning the clock back within a day is quick
     const s = this.world.at(ms).state; this.kept = { [ROOM]: !!s.now.june?.step.startsWith('desk') }; return this.last = { ms, s, now: s.now } }
+  #open(ms) { if (ms >= this.world?.epoch && ms < this.until) return; this.world = month(ms, this.W); const e = new Date(this.world.epoch); this.until = Date.UTC(e.getUTCFullYear(), e.getUTCMonth() + 1, 1) + 4 * HOUR; this.day = null }
+  /** works out the month up to that hour a day at a time, with a rest after each, so that nothing stands still while the page opens. read() finds it done */
+  async wake(all, rest) { const ms = Math.round(all * HOUR); this.#open(ms); for (let t = this.world.epoch; t <= ms; t += DAY) { this.world.at(t); await rest() } }
   /** how hard it rains, by their own clock */
   #rain(ms) { return this.W.rain?.(ms / HOUR) ?? 0 }
   // umbrellas go up with the first drops; Biscuit is dressed at home, for the whole outing
