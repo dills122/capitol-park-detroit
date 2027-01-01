@@ -3,7 +3,8 @@
 The painted view from the Stott, moving, at any hour. Blender's empty city comes as pictures of its light in parts: sky from overhead and from three sides, street lamps, shops, and every window. The browser mixes those for the minute on Detroit's clock, adds the sun with real shadows, lays a wet city over the dry one when it rains, puts live people, dogs and cars in, then paints the whole frame with Open All Night's brush.
 
     node serve.mjs 4330                                            # then open http://127.0.0.1:4330
-    node check.mjs [walk|regulars|guests|day|detail|calm|speed]    # snaps and collisions, three weeks of the regulars, ten days of guests at La Lanterna, a whole day of light, windows surviving the brush, paint flicker, time per frame
+    node kit/page/crowd/watch.mjs [summer|autumn|winter]           # nobody may appear or vanish where they can be seen; before publishing anything that touches people
+    node check.mjs [walk|regulars|guests|visitors|day|detail|calm|speed]    # snaps and collisions, three weeks of the regulars, ten days of guests at La Lanterna, a whole day of light, windows surviving the brush, paint flicker, time per frame
     node --test pace.test.mjs                                      # does every computer get a picture it can keep up with?
     node look.mjs outdir 1600x900 name:1000:1.4,.1,.2::18.5        # one picture: moment, center x, center y, height seen, then the hour
     node film.mjs out.mp4 1920x1080 27 "1000;.8889,.5,1@0;…" "5@0;25@27"   # a clip, and how the day runs in it
@@ -33,13 +34,14 @@ The page opens live: Detroit's real date and time, the season that goes with it,
 | `life.js` | the regulars' days, as Ordinary Hours sees them: habits, and what follows from what. One world per month |
 | `regulars.js` | how that looks: sitting down, crouching to a dog, carrying a tray, June's room behind the glass; also the words under a name |
 | `diners.js` | La Lanterna's guests: out of the door, to their chair, and back in |
-| `spots.js` | the regulars' own bench, table and corners, and the ways between them |
+| `kit/page/crowd/`, `crowd.config.mjs` | friends who walk up to talk and people who sit down in the park, from the SDK; and its check, with this painting's doors and days |
+| `spots.js` | the doors, where friends stop to talk, the regulars' own bench, table and corners, and the ways between them |
 | `kit/` | pinned sound and controls from the Living Painting Kit |
 | `park-sound.js` | projects this frame’s walkers, groups, occupied seats and moving trips into the SDK’s camera coordinates |
 | `sound.js` | the Stott’s mix, with separate street and restaurant levels and short reflections |
 | `music.js` | the eight-track programme and on-demand recordings from [Sources.json](Sources.json) and `music/` |
 | `traffic.js` | signals (80 s round) and slow cars |
-| `routes.mjs` | finds walkable ways around everything in the square → `data/routes.json`; to La Lanterna's chairs, and for the regulars, ways you can see from up here → `data/ways.json` |
+| `routes.mjs` | finds walkable ways around everything in the square → `data/routes.json`; to La Lanterna's chairs, and for the regulars, ways you can see from up here; from places nobody can see into to everybody else's chair, bench or corner → `data/ways.json` (`SEASON=winter` for winter's own) |
 | `seen.mjs` | which ground can be seen past trees and umbrellas → `data/seen.json` |
 | `data/stills/` | finished paintings of every season, sky and hour, without anybody in them. One of them hangs there within a moment, until the living one takes over (`glimpse.js`, `start.js`). Remake them with `node stills.mjs` after anything about the scene has changed |
 | `data/shapes.bin` | everything that throws a shadow, packed small without losing anything (`shapes.js`). `squeeze.mjs` makes it from the `shade-v.bin` and `shade-i.bin` that come from Blender |
