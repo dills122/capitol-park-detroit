@@ -7,7 +7,7 @@ import { phase, moments, SCENES, sceneAt } from './daybook.js'
 import { listen } from './listen.js'
 import { ladder, Pace, SLIDES } from './pace.js'
 const $ = (s) => document.querySelector(s), el = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text, ...more })
-const PLAY = 'M5 2l13 8-13 8z', HOLD = 'M4 3h4v14H4zm8 0h4v14h-4z', PEOPLE = ['walt', 'host', 'june'], NOTE = 'capitol-park-visit'
+const PLAY = 'M5 2l13 8-13 8z', HOLD = 'M4 3h4v14H4zm8 0h4v14h-4z', PEOPLE = ['walt', 'host', 'june', 'cat'], NOTE = 'capitol-park-visit'
 export function open({ q, clock, first, season, canvas, stage, cast, regulars, resize, draw, setSky, prepare, rest }) {
   const overlay = LivingControls.mount({
     title: 'Capitol Park', subtitle: 'From the David Stott', place: 'Detroit, MI',
@@ -50,7 +50,7 @@ export function open({ q, clock, first, season, canvas, stage, cast, regulars, r
   const names = {}; let whom = null, lean = false, line = '', soon = 0, checked = -1e9, near = null
   const meet = (who, sure) => { if (!who || who === whom && !sure) { if (whom) view.home(); return leave() } whom = who; lean = true; checked = -1e9; line = ''; tale.textContent = ''; lens(); stale = 90 }, leave = () => { whom = null; line = ''; tale.textContent = ''; lens() }
   const company = (ms) => { if (!whom) return; if (ms - checked > 400) { checked = ms; const o = regulars.tell(whom, clock.all), s = o.says + (o.back ?? ''); names[whom] = o.name; near = o.near; if (s !== line) { line = s; tale.textContent = o.says; if (o.back) { const b = el('button', 'Look in at ' + timeLabel(o.back / 36e5)); b.addEventListener('click', () => go(o.back / 36e5 + 1 / 600, { who: whom })); tale.append(' ', b) } tale.classList.add('fresh'); clearTimeout(soon); soon = setTimeout(() => tale.classList.remove('fresh'), 8000) } }
-    const p = regulars.places[whom] ?? near; if (p) { if (lean) { view.goal.h = Math.min(view.goal.h, whom === 'june' && p[2] > 9 ? .075 : .11); lean = false } [view.goal.cx, view.goal.cy] = stage.whereabouts(p); view.hold(); lens() } }
+    const p = regulars.places[whom] ?? near; if (p) { if (lean) { view.goal.h = Math.min(view.goal.h, whom === 'june' && p[2] > 9 ? .075 : whom === 'cat' ? .08 : .11); lean = false } [view.goal.cx, view.goal.cy] = stage.whereabouts(p); view.hold(); lens() } }
 
   // --- the daybook
   const row = (title, right, small) => { const b = el('button', ''), l = el('span', title); if (small) l.append(el('small', small)); b.append(l, el('time', right)); return b }

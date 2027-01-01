@@ -18,6 +18,7 @@ Move the mouse, or tap, for the controls. Scroll or pinch to lean in, drag to lo
 
 - **Walt & Biscuit** live across the square. Out at dawn, noon and dusk; the evening walk goes home by way of La Lanterna.
 - **Nico** waits tables at La Lanterna, lunch and dinner. Rosa has Tuesdays. Both drop everything for Biscuit.
+- **The park cat** belongs to nobody. She lives in the planting in the middle of the square, naps on its stone edge, and has a bench of her own.
 - **June** has the lit window in the middle of the Farwell's front, lunch on the park bench, Sundays off. If the kitchen is still open after work, June crosses over for supper.
 
 They are all made up, and so is everybody else you see. Nobody's day is scripted: [Ordinary Hours](https://github.com/dills122/ordinary-hours) works out each day from a few habits, so days differ and people meet, or just miss each other. When it rains they carry umbrellas, eat indoors, and Biscuit wears a coat.

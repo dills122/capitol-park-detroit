@@ -23,6 +23,7 @@ The page opens live: Detroit's real date and time, the season that goes with it,
 | `pace.js` | how large and how finely to paint, so that this computer keeps up: measured before the curtain opens and all the while after. Fast computers get the whole painting, one without a graphics card a new picture every two seconds |
 | `view.js` | leaning in, looking around, the whole painting |
 | `daybook.js` | the name of an hour, and what is worth seeing on a day, read from the sun, the weather and the regulars' plans |
+| `cat.js`, `puss.js`, `fur.js` | the park cat: how she moves, her places and habits, and her fur: a few round bones under one soft skin, drawn by the graphics card, with her stripes and white paws worked out from where on her a point is |
 | `listen.js` | the shared mixer, saved levels, focus and audio lifecycle |
 | `day.js` | where the sun stands, sky color, lamps, haze, and who has a light on, for any minute |
 | `shade.js` | the sun's shadows: city and trees (redrawn as the sun moves), people and cars (every frame) |
